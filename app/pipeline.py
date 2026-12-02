@@ -53,6 +53,8 @@ def process(gmail: Gmail, message_id: str) -> tuple[str, dict]:
         return "skipped", {"reason": "thread is escalated"}
 
     decision = decide(format_thread(thread, gmail.address), has_attachments(message))
+    if decision.action == "ignore":
+        return "skipped", decision.model_dump()
 
     sent = gmail.send_reply(message, decision.reply)
     db.save_message(ticket_id, sent["id"], "out", gmail.address, decision.reply)

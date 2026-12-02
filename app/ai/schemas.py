@@ -9,6 +9,10 @@ class Classification(BaseModel):
     section: Section
     language: str = Field(description="Language of the latest customer message, e.g. English")
     needs_human: bool = Field(description="True when an always-escalate rule applies")
+    ignore: bool = Field(
+        default=False,
+        description="True for spam, security alerts, newsletters, or non-customer emails needing no reply",
+    )
     reason: str = Field(description="One sentence explaining the classification")
     acknowledgement: str = Field(
         description="Short note to the customer, in their language, that a colleague replies"
@@ -43,7 +47,7 @@ class AgentReply(BaseModel):
 
 
 class Decision(BaseModel):
-    action: Literal["reply", "escalate"]
+    action: Literal["reply", "escalate", "ignore"]
     section: str
     reply: str
     reason: str

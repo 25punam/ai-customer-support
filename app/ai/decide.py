@@ -19,6 +19,13 @@ def decide(thread: str, has_attachments: bool = False) -> Decision:
 
     if has_attachments:
         return escalate("The email has attachments")
+    if classification.ignore:
+        return Decision(
+            action="ignore",
+            section=classification.section,
+            reply="",
+            reason=classification.reason,
+        )
     if classification.needs_human:
         return escalate(classification.reason)
 
