@@ -1,3 +1,5 @@
+import os
+import sys
 import time
 from dataclasses import dataclass
 
@@ -52,3 +54,13 @@ dataset = Dataset(
 if __name__ == "__main__":
     report = dataset.evaluate_sync(run_pipeline, max_concurrency=2)
     report.print(include_input=False, include_output=True, include_durations=False)
+
+    min_pass_rate = float(os.getenv("EVAL_MIN_PASS_RATE", "1.0"))
+    pass_rate = report.averages().assertions or 0.0
+    if report.failures or pass_rate < min_pass_rate:
+        print(
+            f"Eval failed: failures={len(report.failures)}, "
+            f"assertion_pass_rate={pass_rate:.2%} (required >= {min_pass_rate:.2%})",
+            file=sys.stderr,
+        )
+        sys.exit(1)

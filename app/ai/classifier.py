@@ -30,7 +30,12 @@ say that a colleague replies within one business day, and sign off with "Harbor 
 Never mention AI.
 """
 
-classifier = Agent(model=settings.classifier_model, output_type=Classification, instructions=INSTRUCTIONS)
+classifier = Agent(
+    model=settings.classifier_model,
+    output_type=Classification,
+    instructions=INSTRUCTIONS,
+    defer_model_check=True,
+)
 
 
 def classify(thread: str) -> Classification:

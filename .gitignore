@@ -12,3 +12,8 @@ wheels/
 credentials.json
 node_modules/
 dashboard/dist/
+
+# Test and lint caches
+.pytest_cache/
+.ruff_cache/
+.coverage

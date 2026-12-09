@@ -1,9 +1,11 @@
 .env
 .venv
 .git
+.github
 credentials.json
 supabase
 evals
+tests
 knowledge_base
 dashboard/node_modules
 dashboard/dist

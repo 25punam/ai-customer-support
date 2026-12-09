@@ -1,7 +1,7 @@
 [project]
 name = "ai-customer-support"
 version = "0.1.0"
-description = "Add your description here"
+description = "Automated email customer support system powered by Pydantic AI, Gemini, FastAPI, and React"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
@@ -21,4 +21,22 @@ dev = [
     "ipykernel>=7.4.0",
     "nest-asyncio>=1.6.0",
     "pydantic-evals>=2.71.0",
+    "pytest>=8.3.0",
+    "ruff>=0.11.0",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+exclude = ["ai-customer-support", "dashboard"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["B008", "E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"playground/*" = ["E402"]
