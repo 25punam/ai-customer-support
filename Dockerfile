@@ -1,4 +1,4 @@
-FROM node:22-slim AS dashboard
+FROM node:26-slim AS dashboard
 WORKDIR /dashboard
 COPY dashboard/package.json dashboard/package-lock.json ./
 RUN npm ci
