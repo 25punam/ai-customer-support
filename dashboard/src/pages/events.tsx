@@ -5,7 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { api } from "@/lib/api"
 import { formatDate, type SupportEvent } from "@/lib/types"
 
-export function EventsPage() {
+export function EventsPage({ readOnly = false }: { readOnly?: boolean }) {
     const [events, setEvents] = useState<SupportEvent[]>([])
     const [checking, setChecking] = useState(false)
 
@@ -16,6 +16,7 @@ export function EventsPage() {
     }, [])
 
     async function checkInbox() {
+        if (readOnly) return
         setChecking(true)
         try {
             await api("/poll", { method: "POST" })
@@ -27,10 +28,15 @@ export function EventsPage() {
 
     return (
         <div className="flex flex-col gap-4">
-            <div>
-                <Button onClick={checkInbox} disabled={checking}>
+            <div className="flex flex-wrap items-center gap-3">
+                <Button onClick={checkInbox} disabled={readOnly || checking}>
                     {checking ? "Checking..." : "Check inbox now"}
                 </Button>
+                {readOnly && (
+                    <span className="text-sm text-muted-foreground">
+                        Sign in as admin to poll Gmail.
+                    </span>
+                )}
             </div>
             <Table>
                 <TableHeader>

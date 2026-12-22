@@ -20,6 +20,8 @@ def test_api_requires_basic_auth(monkeypatch: pytest.MonkeyPatch) -> None:
 
     assert client.get("/api/login").status_code == 401
     assert client.get("/api/login", auth=("admin", "wrong")).status_code == 401
+    assert client.put("/api/knowledge-base/1", json={"title": "x", "content": "y"}).status_code == 401
+    assert client.post("/api/poll").status_code == 401
 
     ok = client.get("/api/login", auth=AUTH)
     assert ok.status_code == 200
@@ -29,6 +31,38 @@ def test_api_requires_basic_auth(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_empty_dashboard_password_blocks_all_logins(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "dashboard_password", "")
     assert client.get("/api/login", auth=("admin", "")).status_code == 401
+
+
+def test_unauthenticated_reads_return_demo_data_without_touching_db(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "dashboard_username", "admin")
+    monkeypatch.setattr(settings, "dashboard_password", "test-password")
+
+    def fail_if_called(*_args, **_kwargs):
+        raise AssertionError("Database or poller must not be called in demo mode")
+
+    monkeypatch.setattr(main.db, "list_events", fail_if_called)
+    monkeypatch.setattr(main.db, "list_tickets", fail_if_called)
+    monkeypatch.setattr(main.db, "list_messages", fail_if_called)
+    monkeypatch.setattr(main.db, "list_knowledge_base", fail_if_called)
+    monkeypatch.setattr(main.db, "update_knowledge_base_entry", fail_if_called)
+    monkeypatch.setattr(main, "poll_once", fail_if_called)
+
+    assert client.get("/api/session").json() == {"mode": "demo"}
+    assert client.get("/api/events").json() == main.demo_data.DEMO_EVENTS
+    assert client.get("/api/tickets").json() == main.demo_data.DEMO_TICKETS
+    assert client.get("/api/tickets/1/messages").json() == main.demo_data.DEMO_MESSAGES[1]
+    assert client.get("/api/knowledge-base").json() == main.demo_data.DEMO_KNOWLEDGE_BASE
+
+    # Explicitly wrong credentials must be rejected with 401
+    assert client.get("/api/session", auth=("admin", "wrong")).status_code == 401
+    assert client.get("/api/events", auth=("admin", "wrong")).status_code == 401
+    assert client.get("/api/tickets", auth=("admin", "wrong")).status_code == 401
+
+    # Mutations stay protected
+    assert client.put("/api/knowledge-base/1", json={"title": "x", "content": "y"}).status_code == 401
+    assert client.post("/api/poll").status_code == 401
 
 
 def test_api_endpoints_delegate_to_db_and_poller(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -52,6 +86,7 @@ def test_api_endpoints_delegate_to_db_and_poller(monkeypatch: pytest.MonkeyPatch
     )
     monkeypatch.setattr(main, "poll_once", lambda: 5)
 
+    assert client.get("/api/session", auth=AUTH).json() == {"mode": "admin"}
     assert client.get("/api/events", auth=AUTH).json() == [{"id": 1, "status": "processed"}]
     assert client.get("/api/tickets", auth=AUTH).json() == [{"id": 2, "status": "answered"}]
     assert client.get("/api/tickets/2/messages", auth=AUTH).json() == [{"id": 3, "ticket_id": 2}]

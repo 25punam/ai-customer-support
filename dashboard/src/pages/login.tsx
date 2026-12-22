@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { api, logout, saveLogin } from "@/lib/api"
 
-export function LoginPage({ onLogin }: { onLogin: () => void }) {
+export function LoginPage({ onLogin, onCancel }: { onLogin: () => void; onCancel?: () => void }) {
     const [username, setUsername] = useState("")
     const [password, setPassword] = useState("")
     const [error, setError] = useState("")
@@ -45,6 +45,11 @@ export function LoginPage({ onLogin }: { onLogin: () => void }) {
                         </div>
                         {error && <p className="text-sm">{error}</p>}
                         <Button type="submit">Log in</Button>
+                        {onCancel && (
+                            <Button type="button" variant="outline" onClick={onCancel}>
+                                Back to demo
+                            </Button>
+                        )}
                     </form>
                 </CardContent>
             </Card>

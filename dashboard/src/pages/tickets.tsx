@@ -10,7 +10,13 @@ export function TicketsPage() {
     const [messages, setMessages] = useState<Message[]>([])
 
     useEffect(() => {
-        api<Ticket[]>("/tickets").then(setTickets)
+        api<Ticket[]>("/tickets").then((data) => {
+            setTickets(data)
+            if (data.length > 0) {
+                setSelected(data[0])
+                api<Message[]>(`/tickets/${data[0].id}/messages`).then(setMessages)
+            }
+        })
     }, [])
 
     async function open(ticket: Ticket) {

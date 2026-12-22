@@ -5,7 +5,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { api } from "@/lib/api"
 import type { Entry } from "@/lib/types"
 
-export function KnowledgeBasePage() {
+export function KnowledgeBasePage({ readOnly = false }: { readOnly?: boolean }) {
     const [entries, setEntries] = useState<Entry[]>([])
     const [selectedId, setSelectedId] = useState<number | null>(null)
     const [title, setTitle] = useState("")
@@ -13,7 +13,14 @@ export function KnowledgeBasePage() {
     const [saved, setSaved] = useState(false)
 
     useEffect(() => {
-        api<Entry[]>("/knowledge-base").then(setEntries)
+        api<Entry[]>("/knowledge-base").then((data) => {
+            setEntries(data)
+            if (data.length > 0) {
+                setSelectedId(data[0].id)
+                setTitle(data[0].title)
+                setContent(data[0].content)
+            }
+        })
     }, [])
 
     const sections = [...new Set(entries.map((entry) => entry.section))]
@@ -26,6 +33,7 @@ export function KnowledgeBasePage() {
     }
 
     async function save() {
+        if (readOnly) return
         const updated = await api<Entry>(`/knowledge-base/${selectedId}`, {
             method: "PUT",
             body: JSON.stringify({ title, content }),
@@ -57,17 +65,31 @@ export function KnowledgeBasePage() {
             </nav>
 
             {selectedId === null ? (
-                <p className="text-sm text-muted-foreground">Select an entry to edit it.</p>
+                <p className="text-sm text-muted-foreground">
+                    {readOnly ? "Select an entry to view it." : "Select an entry to edit it."}
+                </p>
             ) : (
                 <div className="flex flex-col gap-3">
-                    <Input value={title} onChange={(e) => setTitle(e.target.value)} />
+                    <Input
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
+                        readOnly={readOnly}
+                    />
                     <Textarea
                         value={content}
                         onChange={(e) => setContent(e.target.value)}
+                        readOnly={readOnly}
                         className="min-h-96 font-mono text-sm"
                     />
-                    <div className="flex items-center gap-3">
-                        <Button onClick={save}>Save</Button>
+                    <div className="flex flex-wrap items-center gap-3">
+                        <Button onClick={save} disabled={readOnly}>
+                            Save
+                        </Button>
+                        {readOnly && (
+                            <span className="text-sm text-muted-foreground">
+                                Read-only in demo mode. Sign in as admin to edit.
+                            </span>
+                        )}
                         {saved && <span className="text-sm text-muted-foreground">Saved</span>}
                     </div>
                 </div>
