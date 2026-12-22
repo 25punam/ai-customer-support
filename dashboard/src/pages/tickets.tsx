@@ -25,59 +25,89 @@ export function TicketsPage() {
     }
 
     return (
-        <div className="grid gap-6 lg:grid-cols-2">
-            <Table>
-                <TableHeader>
-                    <TableRow>
-                        <TableHead>Subject</TableHead>
-                        <TableHead>Customer</TableHead>
-                        <TableHead>Category</TableHead>
-                        <TableHead>Status</TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    {tickets.map((ticket) => (
-                        <TableRow
-                            key={ticket.id}
-                            onClick={() => open(ticket)}
-                            data-state={ticket.id === selected?.id ? "selected" : undefined}
-                            className="cursor-pointer"
-                        >
-                            <TableCell className="max-w-48 truncate">{ticket.subject}</TableCell>
-                            <TableCell>{ticket.customer_email}</TableCell>
-                            <TableCell>{ticket.category}</TableCell>
-                            <TableCell>
-                                <StatusBadge status={ticket.status} />
-                            </TableCell>
+        <div className="grid gap-8 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+            <div className="min-w-0 self-start overflow-hidden rounded-lg border">
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead className="px-4 py-3">Subject</TableHead>
+                            <TableHead className="px-3 py-3">Customer</TableHead>
+                            <TableHead className="px-3 py-3">Category</TableHead>
+                            <TableHead className="px-4 py-3 text-right">Status</TableHead>
                         </TableRow>
-                    ))}
-                </TableBody>
-            </Table>
+                    </TableHeader>
+                    <TableBody>
+                        {tickets.map((ticket) => (
+                            <TableRow
+                                key={ticket.id}
+                                onClick={() => open(ticket)}
+                                data-state={ticket.id === selected?.id ? "selected" : undefined}
+                                className="cursor-pointer"
+                            >
+                                <TableCell className="min-w-48 max-w-64 px-4 py-3 font-medium whitespace-normal leading-snug">
+                                    {ticket.subject}
+                                </TableCell>
+                                <TableCell className="px-3 py-3 text-muted-foreground whitespace-normal break-words">
+                                    {ticket.customer_email}
+                                </TableCell>
+                                <TableCell className="px-3 py-3 text-muted-foreground whitespace-nowrap">
+                                    {ticket.category}
+                                </TableCell>
+                                <TableCell className="px-4 py-3 text-right whitespace-nowrap">
+                                    <StatusBadge status={ticket.status} />
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </div>
 
             {selected ? (
-                <div className="flex flex-col gap-3">
-                    <h2 className="font-medium">{selected.subject}</h2>
-                    {selected.proposed_action && (
-                        <p className="text-sm">Proposed action: {selected.proposed_action}</p>
-                    )}
-                    {messages.map((message) => (
-                        <div
-                            key={message.id}
-                            className={
-                                message.direction === "out"
-                                    ? "ml-10 rounded-lg bg-primary p-3 text-primary-foreground"
-                                    : "mr-10 rounded-lg border p-3"
-                            }
-                        >
-                            <p className="mb-1 text-xs opacity-70">
-                                {message.from_address}, {formatDate(message.created_at)}
-                            </p>
-                            <p className="text-sm whitespace-pre-wrap">{message.body}</p>
+                <div className="flex min-w-0 flex-col gap-4 rounded-lg border p-5">
+                    <div className="flex flex-col gap-2 border-b pb-4">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                            <h2 className="text-base font-medium leading-snug">{selected.subject}</h2>
+                            <StatusBadge status={selected.status} />
                         </div>
-                    ))}
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                            <span className="break-all">{selected.customer_email}</span>
+                            {selected.category && <span>{selected.category}</span>}
+                        </div>
+                        {selected.proposed_action && (
+                            <p className="text-sm text-muted-foreground">
+                                Proposed action:{" "}
+                                <span className="font-medium text-foreground">
+                                    {selected.proposed_action}
+                                </span>
+                            </p>
+                        )}
+                    </div>
+                    <div className="flex flex-col gap-3">
+                        {messages.map((message) => (
+                            <div
+                                key={message.id}
+                                className={
+                                    message.direction === "out"
+                                        ? "rounded-lg bg-primary p-3.5 text-primary-foreground sm:ml-8"
+                                        : "rounded-lg border p-3.5 sm:mr-8"
+                                }
+                            >
+                                <p className="mb-1.5 text-xs opacity-70 break-words">
+                                    {message.from_address}, {formatDate(message.created_at)}
+                                </p>
+                                <p className="text-sm whitespace-pre-wrap break-words leading-relaxed">
+                                    {message.body}
+                                </p>
+                            </div>
+                        ))}
+                    </div>
                 </div>
             ) : (
-                <p className="text-sm text-muted-foreground">Select a ticket to read the conversation.</p>
+                <div className="flex min-w-0 items-center justify-center rounded-lg border border-dashed p-8">
+                    <p className="text-sm text-muted-foreground">
+                        Select a ticket to read the conversation.
+                    </p>
+                </div>
             )}
         </div>
     )
